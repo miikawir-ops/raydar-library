@@ -350,12 +350,59 @@ const titleEn = `${d.title} | RayDar Library`;
 
   <script is:inline>
     // Listen: reads the summary aloud in the page language with the browser's speech synthesis.
+    // Android (Chrome): getVoices() may stay empty and voiceschanged may come late or never, voice
+    // languages come as fi-FI, fi_FI or fin-FIN, and the first speak() must run straight from the
+    // click. See CLAUDE.md (Kuuntele, Android).
     (function () {
       var box = document.querySelector('[data-listen]');
       var synth = window.speechSynthesis;
-      if (!box || !synth || typeof window.SpeechSynthesisUtterance !== 'function') return;
-
+      var supported = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
       var root = document.documentElement;
+      var DEBUG = /(?:^|[?&])debug=tts(?:&|$)/.test(location.search);
+      var events = [];
+      var panel = null;
+      var mode = 'pending'; // pending | voice | fallback (utterance.lang only) | none (notice)
+      var waiting = true; // still polling for voices
+      var state = 'idle'; // idle | playing | paused
+      var voice = null;
+      var lang = function () { return root.dataset.lang === 'en' ? 'en' : 'fi'; };
+      var voices = function () {
+        try { return supported ? Array.prototype.slice.call(synth.getVoices() || []) : []; } catch (e) { return []; }
+      };
+
+      // ?debug=tts: a small panel under the player card with support, voices, the chosen voice and
+      // the latest speech events. Nothing is shown without the parameter.
+      function voiceLine(v) {
+        return v.name + ' · ' + v.lang + ' · local ' + v.localService + ' · default ' + v.default;
+      }
+      function renderDebug() {
+        if (!DEBUG || !box) return;
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.className = 'tts-debug';
+          panel.setAttribute('data-pagefind-ignore', '');
+          box.insertAdjacentElement('afterend', panel);
+        }
+        var list = voices();
+        panel.textContent = [
+          'speechSynthesis: ' + (supported ? 'supported' : 'not supported'),
+          'page language: ' + lang() + ' · mode: ' + mode + (waiting && supported ? ' (waiting for voices)' : '') + ' · state: ' + state,
+          'chosen voice: ' + (voice ? voiceLine(voice) : mode === 'fallback' ? 'none, utterance.lang ' + LANG_TAG[lang()] : 'none'),
+          'getVoices(): ' + list.length,
+          '',
+          'events (latest last):',
+        ].concat(events.length ? events : ['(none)'], ['', 'voices:'], list.map(voiceLine), ['', 'userAgent: ' + navigator.userAgent]).join('\n');
+      }
+      function log(msg) {
+        if (!DEBUG) return;
+        events.push((performance.now() / 1000).toFixed(2) + ' s  ' + msg);
+        if (events.length > 16) events.shift();
+        renderDebug();
+      }
+
+      if (!box) return;
+      if (!supported) { renderDebug(); return; }
+
       var card = box.querySelector('[data-listen-controls]');
       var note = box.querySelector('[data-listen-note]');
       var mini = document.querySelector('[data-listen-mini]');
@@ -378,32 +425,48 @@ const titleEn = `${d.title} | RayDar Library`;
       // Listening time estimate: words at about 150 per minute, times the chosen rate.
       var WORDS_PER_MINUTE = 150;
 
-      var state = 'idle'; // idle | playing | paused
+      // How long to look for voices (getVoices() polled and voiceschanged) before deciding.
+      var VOICE_WAIT = 3000;
+      var VOICE_POLL = 250;
+      // Without a voice object the utterance's language alone picks the engine's default voice.
+      var LANG_TAG = { fi: 'fi-FI', en: 'en-US' };
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+
       var queue = [];
       var totalChars = 0;
       var pos = 0;
       var gen = 0; // bumped on every pause/stop/restart, so events from cancelled utterances are ignored
       var rate = 1;
-      var voice = null;
       var current = null; // keeps the playing utterance referenced (Chrome may drop its events otherwise)
       var marked = null;
       var lastEl = null;
       var lastSection = null;
       var cardInView = true;
-      var voicesTimedOut = false;
+      var failed = {}; // languages whose speech without a voice object failed: the notice is shown
+      var verified = {}; // languages whose speech without a voice object has been heard to work
 
-      var lang = function () { return root.dataset.lang === 'en' ? 'en' : 'fi'; };
+      // Language codes come as fi-FI, fi_FI, fi, FIN or fin-FIN: compare the language part only.
+      var LANG3 = { fin: 'fi', eng: 'en' };
+      var REGION3 = { fin: 'fi', usa: 'us', gbr: 'gb' };
+      function parseLang(s) {
+        var p = String(s || '').toLowerCase().split(/[-_]/);
+        return { base: LANG3[p[0]] || p[0], region: p[1] ? REGION3[p[1]] || p[1] : '' };
+      }
+      function langTag(s) {
+        var p = parseLang(s);
+        return p.base + (p.region ? '-' + p.region.toUpperCase() : '');
+      }
 
       // Best voice for the language: the right language first (fi-FI; en-US or en-GB), then the
       // higher-quality voices whose names say Natural, Online or Neural.
       function pickVoice(l) {
         var best = null;
         var bestScore = -1;
-        synth.getVoices().forEach(function (v) {
-          var vl = (v.lang || '').replace('_', '-').toLowerCase();
-          if (vl.slice(0, 2) !== l) return;
+        voices().forEach(function (v) {
+          var p = parseLang(v.lang);
+          if (p.base !== l) return;
           var score = 0;
-          if (l === 'fi' ? vl === 'fi-fi' : vl === 'en-us' || vl === 'en-gb') score += 2;
+          if (l === 'fi' ? p.region === 'fi' : p.region === 'us' || p.region === 'gb') score += 2;
           if (/natural|online|neural/i.test(v.name)) score += 4;
           if (score > bestScore) { best = v; bestScore = score; }
         });
@@ -481,14 +544,24 @@ const titleEn = `${d.title} | RayDar Library`;
 
       // The card keeps its space from the first paint (reserved by the small script above): while
       // voices load its contents are invisible; without a voice the notice takes the same space.
+      // With no voice for the language when the wait is over, the card still offers playback and
+      // speaks by utterance.lang alone (the engine's default voice for it) when the voice list is
+      // empty, or on Android, where the list can miss voices the engine has. Elsewhere a non-empty
+      // list without the language shows the notice, as does speech that actually fails.
       function refresh() {
-        voice = pickVoice(lang());
-        var known = synth.getVoices().length > 0 || voicesTimedOut;
+        var l = lang();
+        voice = pickVoice(l);
+        if (voice) mode = 'voice';
+        else if (failed[l]) mode = 'none';
+        else if (waiting) mode = 'pending';
+        else if (!voices().length || isAndroid) mode = 'fallback';
+        else mode = 'none';
         box.hidden = false;
         card.hidden = false;
-        box.classList.toggle('is-pending', !known);
-        box.classList.toggle('no-voice', known && !voice);
-        note.hidden = !(known && !voice);
+        box.classList.toggle('is-pending', mode === 'pending');
+        box.classList.toggle('no-voice', mode === 'none');
+        note.hidden = mode !== 'none';
+        renderDebug();
       }
 
       function inView(el) {
@@ -538,21 +611,53 @@ const titleEn = `${d.title} | RayDar Library`;
         showNow(item);
         var u = new SpeechSynthesisUtterance(item.text);
         var my = gen;
-        u.voice = voice;
-        u.lang = voice.lang;
+        var l = lang();
+        if (voice) {
+          u.voice = voice;
+          u.lang = langTag(voice.lang);
+        } else {
+          u.lang = LANG_TAG[l];
+        }
         u.rate = rate;
+        // Without a voice object, check that speech is really heard until one sentence group of
+        // some length has been: an error, or an end without a start or right after it, is a failure.
+        var check = !voice && !verified[l];
+        var startedAt = 0;
+        u.onstart = function () {
+          startedAt = Date.now();
+          log('start');
+        };
         u.onend = function () {
+          var ms = startedAt ? Date.now() - startedAt : -1;
+          log('end' + (ms < 0 ? ' (no start)' : ' after ' + ms + ' ms'));
           if (my !== gen) return;
+          if (check) {
+            if (ms < 0 || (ms < 250 && item.text.length > 30)) { fail(l, 'ended without speech'); return; }
+            if (item.text.length > 30) verified[l] = true;
+          }
           pos++;
           speakNext();
         };
         u.onerror = function (e) {
+          log('error: ' + e.error);
           if (my !== gen || e.error === 'interrupted' || e.error === 'canceled') return;
+          if (check) { fail(l, e.error); return; }
           pos++;
           speakNext();
         };
         current = u;
+        log('speak: ' + (voice ? voice.name : 'no voice, lang ' + u.lang) + ', ' + item.text.length + ' chars');
         synth.speak(u);
+      }
+
+      // Speech without a voice object did not work: stop and show the notice for this language.
+      function fail(l, why) {
+        log('speech failed: ' + why);
+        failed[l] = true;
+        stop();
+        refresh();
+        var msg = note.querySelector('[lang="' + l + '"]');
+        if (msg) live.textContent = text(msg);
       }
 
       function render() {
@@ -569,10 +674,13 @@ const titleEn = `${d.title} | RayDar Library`;
         root.classList.toggle('listen-mini-on', showMini);
       }
 
-      // Pausing cancels and later repeats the current sentence group: speechSynthesis.pause() is
-      // unreliable across browsers and online voices.
+      // Pausing cancels and later repeats the current sentence group with a new speak() from the
+      // click: speechSynthesis.pause() is unreliable across browsers, Android and online voices.
+      // Chrome on Android needs the first speak() synchronously in the click handler, with no
+      // cancel() right before it, so cancel() runs only when something is still speaking or queued
+      // (a rate change while reading); the next sentence groups follow from onend.
       function start() {
-        if (!voice) return;
+        if (mode !== 'voice' && mode !== 'fallback') return;
         if (state === 'idle') {
           queue = build(lang());
           totalChars = queue.reduce(function (n, item) { return n + item.text.length; }, 0);
@@ -580,14 +688,21 @@ const titleEn = `${d.title} | RayDar Library`;
           lastEl = null;
           lastSection = null;
         }
+        var busy = synth.speaking || synth.pending;
+        log('play (' + mode + (busy ? ', cancel first' : '') + ')');
         state = 'playing';
         gen++;
-        synth.cancel();
         render();
-        var my = gen;
-        setTimeout(function () { if (my === gen) speakNext(); }, 60);
+        if (busy) {
+          synth.cancel();
+          var my = gen;
+          setTimeout(function () { if (my === gen) speakNext(); }, 60);
+        } else {
+          speakNext();
+        }
       }
       function pause() {
+        log('pause');
         state = 'paused';
         gen++;
         synth.cancel();
@@ -646,10 +761,31 @@ const titleEn = `${d.title} | RayDar Library`;
       synth.cancel();
       updateTime();
       refresh();
-      if (synth.addEventListener) synth.addEventListener('voiceschanged', refresh);
-      else synth.onvoiceschanged = refresh;
-      // Some browsers never fire voiceschanged when there are no voices: decide after a moment.
-      setTimeout(function () { voicesTimedOut = true; refresh(); }, 1500);
+      log('page loaded, getVoices() ' + voices().length);
+      var onVoices = function () {
+        log('voiceschanged, getVoices() ' + voices().length);
+        refresh();
+      };
+      if (synth.addEventListener) synth.addEventListener('voiceschanged', onVoices);
+      else synth.onvoiceschanged = onVoices;
+      // voiceschanged may come late or never (Android): also poll getVoices() for a few seconds,
+      // then decide (see refresh).
+      var seen = voices().length;
+      var waitStart = Date.now();
+      var poll = setInterval(function () {
+        var n = voices().length;
+        if (n !== seen) {
+          seen = n;
+          log('poll: getVoices() ' + n);
+          refresh();
+        }
+        if (Date.now() - waitStart >= VOICE_WAIT) {
+          clearInterval(poll);
+          waiting = false;
+          refresh();
+          log('voice wait over: ' + mode);
+        }
+      }, VOICE_POLL);
     })();
   </script>
 </Base>
