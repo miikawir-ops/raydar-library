@@ -493,8 +493,21 @@ Lue valmis tiivistelmä vielä kerran läpi ja kysy jokaisen kohdan kohdalla:
     - +2, jos kieli on tarkalleen fi-FI (suomi) tai en-US/en-GB (englanti)
     - +4, jos äänen nimessä on Natural, Online tai Neural
 
-    Jos kielelle ei ole ääntä, kortissa on samalla tyylillä ilmoitus "Laitteessasi ei ole suomenkielistä puheääntä." / "Your device has no English speech voice.". Jos selain ei tue Web Speech API:a, mitään ei näytetä.
-  - **Pilkkominen:** teksti puhutaan enintään 220 merkin lauseryhminä, koska Chrome katkaisee pitkät lausumat. Tauko peruu luennan ja toistaa nykyisen lauseryhmän alusta, koska `speechSynthesis.pause()` on epäluotettava.
+    Jos selain ei tue Web Speech API:a, mitään ei näytetä.
+  - **Android (Chrome)** vaatii kolme asiaa. Ne löytyivät, kun Android näytti "ei ääntä" -ilmoituksen, vaikka suomen äänidata oli asennettu.
+    - **Kielikoodin normalisointi:** äänen `lang` tulee muodossa `fi-FI`, `fi_FI`, `fi`, `FIN` tai `fin-FIN`. Koodi normalisoidaan (`parseLang`: pienet kirjaimet, `-`/`_`-jako, kolmikirjaimiset `fin`/`eng` → `fi`/`en`), ja vertailu tehdään kielen alkuosalla, ei koko koodilla. Utterancen `lang` asetetaan normalisoituna (`fi-FI`).
+    - **Äänettömän latauksen varapolku:** `getVoices()` voi olla tyhjä, ja `voiceschanged` voi tulla myöhään tai ei koskaan. Ääniä kysellään siksi 250 ms:n välein 3 s ajan tapahtuman lisäksi, ja sinä aikana kortti on `.is-pending`. Jos kielelle ei sen jälkeen ole ääntä, toistopainike näytetään silti ja puhutaan pelkällä `utterance.lang`-arvolla (`fi-FI` / `en-US`) ilman äänioliota, jolloin moottori käyttää oletusääntään. Näin toimitaan, kun äänilista on tyhjä (kaikilla alustoilla) tai laite on Android (lista voi puuttua ääniä, joita moottorissa on). Muualla ei-tyhjä lista ilman kieltä näyttää ilmoituksen kuten ennenkin, jotta työpöytä ei lue suomea englantilaisella äänellä.
+    - **Ilmoitus vasta todellisesta epäonnistumisesta:** "Laitteessasi ei ole suomenkielistä puheääntä." / "Your device has no English speech voice." näytetään varapolulla vasta, kun puhe epäonnistuu: `onerror`, `onend` ilman `onstart`-tapahtumaa, tai `onend` alle 250 ms:n kuluttua `onstart`-tapahtumasta yli 30 merkin lauseryhmällä. Tarkistus päättyy, kun yksi yli 30 merkin lauseryhmä on kuultu.
+    - **speak suoraan eleestä:** ensimmäinen `speak()` kutsutaan synkronisesti klikkauskäsittelijässä, ilman awaitia, ajastinta tai promisea ennen sitä. `cancel()` ajetaan juuri ennen sitä vain, jos jotain on vielä toistossa tai jonossa (nopeuden vaihto luennan aikana), koska `cancel()` juuri ennen ensimmäistä `speak()`-kutsua samassa eleessä voi niellä sen. Seuraavat lauseryhmät jonotetaan `onend`-tapahtumasta.
+  - **Diagnostiikka `?debug=tts`:** kirjasivulla soitinkortin alla näkyy pieni paneeli (`.tts-debug`) vain tällä parametrilla. Paneelissa näkyvät:
+    - speechSynthesis-tuki
+    - `getVoices()`-määrä ja äänilista (nimi, lang, localService, default)
+    - valittu ääni tai varapolku
+    - tila
+    - viimeisimmät 16 tapahtumaa aikaleimoin: lataus, kysely, `voiceschanged`, play, pause, speak, start, end, error ja virhekoodi
+
+    Pyydä Androidin ongelmissa ensin tämä paneeli puhelimelta.
+  - **Pilkkominen:** teksti puhutaan enintään 220 merkin lauseryhminä, koska Chrome katkaisee pitkät lausumat. Tauko peruu luennan, ja jatko toistaa nykyisen lauseryhmän alusta uudella `speak()`-kutsulla suoraan eleestä, koska `speechSynthesis.pause()` on epäluotettava (myös Androidilla).
   - **Korostus:** parhaillaan luettava kappale korostetaan vain lukupalstalla hillityllä messinkisävyllä (`.is-speaking`). Kontrasti on mitattu pikseleistä, ja tiukin tulos on 4,71:1 (`--brass-ink`-käsite). Otsikkoa ja `ydin`-laatikkoa ei korosteta. Näkymä vieritetään vain, kun lukija seuraa luentaa (edellinen kappale oli näkyvissä) ja uusi kappale on poistumassa näkymästä tai jäämässä minisoittimen alle.
   - **Pysähtyminen:** kielen vaihto ja sivulta poistuminen (`pagehide`) pysäyttävät luennan.
 
