@@ -205,6 +205,7 @@ Jos kirjaa ei tunnisteta tai nimellä löytyy useita teoksia, kysy.
 - **Tarkat luvut ja laskelmat** vaativat muun lähteen kuin opiskelijaoppaan. Jos luku varmentuu vain oppaasta, poista se ja kerro asia laadullisesti.
 - **Kun keskeinen esimerkki ei varmennu ensimmäisestä lähteestä,** hae sille oma lähde ennen kuin jätät sen pois.
 - **`lahteet`-kenttään** kirjataan vain lähteet, jotka tässä työssä oikeasti avattiin. URL:eja ei koskaan kirjoiteta muistista.
+- **Henkilöiden nimet** (kriitikot, arvioijat, tutkijat, haastateltavat) tarkistetaan aina avatun lähteen tekstistä, ei muistista eikä hakutuloksen tiivistelmästä. Tarkista etunimi ja rooli lähteestä, myös `lahteet`-kentän `nimi`-tekstissä. Esimerkki: Liconan kirjan arvioija Timothy J. McGrew kirjattiin kerran virheellisesti Lydia McGrew'ksi, koska nimi oli otettu muistista.
 - **Jokaisella tekstissä mainitulla esimerkillä on vähintään yksi lähde `lahteet`-kentässä.** Jos raja (15) tulee vastaan, päällekkäiset lähteet karsitaan ennen kuin minkään esimerkin ainoa lähde jää pois.
 - **Lähteet näytetään kirjasivulla.** Näin lukija ja Ray voivat tarkistaa sisällön.
 
