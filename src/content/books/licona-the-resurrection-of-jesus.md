@@ -14,7 +14,7 @@ lahteet:
     url: "https://en.wikipedia.org/wiki/Michael_R._Licona"
   - nimi: "Gary R. Habermas: The Minimal Facts Methodology (Southeastern Theological Review 3/1, 2012)"
     url: "https://www.garyhabermas.com/articles/southeastern_theological_review/minimal-facts-methodology_08-02-2012.htm"
-  - nimi: "Lydia McGrew: Inference, Method, and History (Southeastern Theological Review 3/1)"
+  - nimi: "Timothy J. McGrew: Inference, Method, and History (Southeastern Theological Review 3/1)"
     url: "https://www.sebts.edu/wp-content/uploads/2023/06/STR_3_1_McGrew.pdf"
   - nimi: "C. Behan McCullagh: The Resurrection of Jesus: Explanation or Interpretation? (Southeastern Theological Review 3/1)"
     url: "https://www.sebts.edu/wp-content/uploads/2023/06/STR_3_1_McCullagh-1.pdf"
@@ -26,6 +26,10 @@ lahteet:
     url: "https://infidels.org/?p=24030"
   - nimi: "Stephen Smith: Square Pegs for Round Holes? (Qeios, preprint 2025)"
     url: "https://www.qeios.com/read/P6DC51/pdf"
+  - nimi: "Wikipedia: Resurrection of Jesus"
+    url: "https://en.wikipedia.org/wiki/Resurrection_of_Jesus"
+  - nimi: "Christianity Today: Interpretation Sparks a Grave Theology Debate (Bobby Ross Jr., marraskuu 2011)"
+    url: "https://www.christianitytoday.com/2011/11/interpretation-sparks-theology-debate"
 liittyvat: []
 fi:
   ydin: |
@@ -104,10 +108,11 @@ fi:
     - termi: "Ylösnousemushypoteesi"
       selitys: "Liconan johtopäätös, jonka mukaan Jeesus ilmestyi määrittelemättömän yliluonnollisen tapahtuman jälkeen useille ihmisille vähintään objektiivisena näkynä ja todennäköisesti ruumiillisesti. Hypoteesi ei ota historiallisesti kantaa tapahtuman syyhyn."
   kirjoittaja: |
-    Michael R. Licona (s. 1961) on yhdysvaltalainen Uuden testamentin tutkija. Hän väitteli tohtoriksi Pretorian yliopistosta Etelä-Afrikasta, ja tämä kirja on hänen väitöskirjansa muokattu laitos. Hän on Houston Christian Universityn Uuden testamentin professori ja myös eteläafrikkalaisen North-West Universityn dosentti. Hänet tunnetaan ylösnousemuksen historiallisuutta käsittelevistä töistään ja evankeliumien tutkimisesta antiikin elämäkertoina, esimerkiksi kirjasta Why Are There Differences in the Gospels? (2017). Hän kirjoitti Gary Habermasin kanssa myös kirjan The Case for the Resurrection of Jesus (2004).
+    Michael R. Licona (s. 1961) on yhdysvaltalainen Uuden testamentin tutkija. Hän väitteli tohtoriksi Pretorian yliopistosta Etelä-Afrikasta, ja tämä kirja on hänen väitöskirjansa muokattu laitos. Hän on Houston Christian Universityn Uuden testamentin professori ja myös eteläafrikkalaisen North-West Universityn dosentti. Hänet tunnetaan ylösnousemuksen historiallisuutta käsittelevistä töistään ja evankeliumien tutkimisesta antiikin elämäkertoina, esimerkiksi kirjasta Why Are There Differences in the Gospels? (2017). Hän kirjoitti Gary Habermasin kanssa myös kirjan The Case for the Resurrection of Jesus (2004). Kirjan tulkinta Matteuksen evankeliumin kohdasta 27:52–53 herätti vuonna 2011 kiistan Raamatun erehtymättömyydestä. Sen seurauksena hän erosi Southern Evangelical Seminaryn tutkimusprofessorin tehtävästä, ja hänen apologetiikkakoordinaattorin tehtävänsä Pohjois-Amerikan baptistien lähetysjärjestössä (NAMB) lakkautettiin.
   suositukset: []
   huomio:
-    - "Kirjan johtopäätös on kiistetty. Historianfilosofi C. Behan McCullagh katsoo, että ylösnousemus on tulkinta eikä historiallinen selitys ja että Jumala syynä olisi tilapäinen oletus. Lydia McGrew on kritisoinut menetelmää siitä, että se sitoo aineiston tutkijakonsensukseen, ja Aron Lucas siitä, että rajallisen hypoteesijoukon paras selitys ei oikeuta pitämään tulosta hyvin varmana."
+    - "Kirjan johtopäätöstä on kiistetty. Historianfilosofi C. Behan McCullagh katsoo, ettei ole selvää, oliko ylösnoussut Jeesus ruumiillinen, ja että selitys Jumalasta herättäjänä on tilapäinen oletus, jolle ei ole muuta tukea kuin se, että se selittäisi aineiston. Siksi hän pitää ylösnousemusta tulkintana eikä todistettuna historiallisena selityksenä. Aron Lucas kiistää päättelyn: se, että hypoteesi on paras tarkastelluista vaihtoehdoista, ei hänen mukaansa osoita sitä hyvin varmaksi."
+    - "Laajemmin moni historiallisen Jeesuksen tutkija välttää ylösnousemuskysymystä, koska pitää sitä uskon asiana historiantutkimuksen ulkopuolella. Maallisessa ja liberaalissa kristillisessä tutkimuksessa ilmestymiset tulkitaan usein näkykokemuksiksi, kuten esimerkiksi Gerd Lüdemann ja Bart Ehrman ovat esittäneet."
 en:
   ydin: |
     Licona argues that a historian can investigate the resurrection of Jesus with the same methods used for any past event, provided they assume neither naturalism nor theism in advance. When the competing explanations are weighed against what almost all scholars regard as certain, the book concludes that the resurrection of Jesus from the dead is the best historical explanation.
@@ -185,9 +190,10 @@ en:
     - termi: "Resurrection hypothesis"
       selitys: "Licona's conclusion that after an undetermined supernatural event Jesus appeared to a number of people, at least as an objective vision and probably bodily. The hypothesis takes no historical position on the cause of the event."
   kirjoittaja: |
-    Michael R. Licona (born 1961) is an American New Testament scholar. He earned his PhD at the University of Pretoria in South Africa, and this book is a revised version of his dissertation. He is Professor of New Testament Studies at Houston Christian University and an extraordinary associate professor at North-West University in South Africa. He is known for his work on the historicity of the resurrection and for studying the Gospels as ancient biographies, for example in Why Are There Differences in the Gospels? (2017). With Gary Habermas he also wrote The Case for the Resurrection of Jesus (2004).
+    Michael R. Licona (born 1961) is an American New Testament scholar. He earned his PhD at the University of Pretoria in South Africa, and this book is a revised version of his dissertation. He is Professor of New Testament Studies at Houston Christian University and an extraordinary associate professor at North-West University in South Africa. He is known for his work on the historicity of the resurrection and for studying the Gospels as ancient biographies, for example in Why Are There Differences in the Gospels? (2017). With Gary Habermas he also wrote The Case for the Resurrection of Jesus (2004). The book's reading of Matthew 27:52–53 set off a dispute over biblical inerrancy in 2011. As a result he resigned as research professor at Southern Evangelical Seminary, and his post as apologetics coordinator at the North American Mission Board (NAMB) was eliminated.
   suositukset: []
   huomio:
-    - "The book's conclusion is disputed. The philosopher of history C. Behan McCullagh argues that the resurrection is an interpretation rather than a historical explanation, and that God as the cause would be an ad hoc assumption. Lydia McGrew has criticised the method for tying the evidence to scholarly consensus, and Aron Lucas for drawing high certainty from the best of a limited set of hypotheses."
+    - "The book's conclusion is disputed. The philosopher of history C. Behan McCullagh argues that it is unclear whether the risen Jesus had a physical body, and that explaining the resurrection as an act of God is ad hoc, with no support beyond the fact that it would explain the evidence. He therefore regards the resurrection as an interpretation rather than a proven historical explanation. Aron Lucas disputes the inference: that a hypothesis is the best of the alternatives considered does not, in his view, show it to be very certain."
+    - "More broadly, many scholars of the historical Jesus avoid the question of the resurrection, seeing it as a matter of faith outside the scope of historical study. In secular and liberal Christian scholarship the appearances are often interpreted as visionary experiences, as proposed for example by Gerd Lüdemann and Bart Ehrman."
 oma_huomio: ""
 ---
