@@ -624,7 +624,7 @@ Tarkista ero originiin (`git status`, `git fetch`).
   - Huomaa, että myös `tools/check-books.mjs` (prebuild) kuuluu tähän: sen muutos tulee voimaan vasta seuraavassa julkaisussa.
   - Tällaisesta pushista ei ole ajoa, jota seurata.
   - Julkaisun voi käynnistää käsin (`workflow_dispatch`).
-- **Seuraa deployta:** hae ajon tunniste `gh run list --commit <commit>` -komennolla pushatun commitin perusteella, aja `gh run watch <tunniste> --exit-status` ja kerro, menikö julkaisu läpi. Pelkkä `--limit 1` voi palauttaa edellisen commitin ajon, jos uusi ajo ei ole vielä rekisteröitynyt.
+- **Seuraa deployta:** hae ajon tunniste `gh run list --commit <commit>` -komennolla pushatun HEAD-commitin (`git log -1 --format=%H` pushin jälkeen) perusteella. Ajo käynnistyy pushin viimeisestä commitista, joten jos samassa pushissa on useampi commit, sisältöcommitilla ei ole omaa ajoa. Sen jälkeen aja `gh run watch <tunniste> --exit-status` ja kerro, menikö julkaisu läpi. Pelkkä `--limit 1` voi palauttaa edellisen commitin ajon, jos uusi ajo ei ole vielä rekisteröitynyt.
 
 ### Domain-käyttöönotto
 
