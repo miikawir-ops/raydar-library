@@ -30,7 +30,7 @@ lahteet:
     url: "https://en.wikipedia.org/wiki/Resurrection_of_Jesus"
   - nimi: "Christianity Today: Interpretation Sparks a Grave Theology Debate (Bobby Ross Jr., marraskuu 2011)"
     url: "https://www.christianitytoday.com/2011/11/interpretation-sparks-theology-debate"
-liittyvat: []
+liittyvat: [habermas-the-case-for-the-resurrection-of-jesus]
 fi:
   ydin: |
     Liconan mukaan historioitsija voi tutkia Jeesuksen ylösnousemusta samoilla menetelmillä kuin mitä tahansa menneisyyden tapahtumaa, kunhan hän ei oleta etukäteen naturalismia eikä teismiä. Kun kilpailevia selityksiä punnitaan sitä vasten, mitä lähes kaikki tutkijat pitävät varmana, kirjan johtopäätös on, että Jeesuksen ylösnousemus kuolleista on historiallisesti paras selitys.
