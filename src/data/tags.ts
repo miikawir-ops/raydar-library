@@ -5,7 +5,7 @@
 // hue = the tag's colour from the hero palette (src/styles/tokens.css, [data-hue]):
 //   brass   money and work:      talous, sijoittaminen, liiketoiminta, tuottavuus
 //   wine    people over time:    historia, yhteiskunta, johtaminen
-//   emerald mind and life:       psykologia, terveys, filosofia
+//   emerald mind and life:       psykologia, terveys, filosofia, uskonto
 //   moon    reason and machines: paatoksenteko, teknologia, tekoaly, tiede
 export const tags = {
   talous: { fi: 'Talous', en: 'Economics', hue: 'brass' },
@@ -22,6 +22,7 @@ export const tags = {
   filosofia: { fi: 'Filosofia', en: 'Philosophy', hue: 'emerald' },
   terveys: { fi: 'Terveys', en: 'Health', hue: 'emerald' },
   tuottavuus: { fi: 'Tuottavuus', en: 'Productivity', hue: 'brass' },
+  uskonto: { fi: 'Uskonto', en: 'Religion', hue: 'emerald' },
 };
 
 export type TagId = keyof typeof tags;

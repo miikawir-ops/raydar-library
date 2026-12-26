@@ -134,7 +134,8 @@
 [data-cover-tag='yhteiskunta'] { --cover-a: #4f1c26; --cover-b: #250b11; --cover-line: #ee9ea6; }
 [data-cover-tag='psykologia'],
 [data-cover-tag='filosofia'],
-[data-cover-tag='terveys'] { --cover-a: #173f33; --cover-b: #0a2019; --cover-line: #7fd0ad; }
+[data-cover-tag='terveys'],
+[data-cover-tag='uskonto'] { --cover-a: #173f33; --cover-b: #0a2019; --cover-line: #7fd0ad; }
 [data-cover-tag='paatoksenteko'],
 [data-cover-tag='teknologia'],
 [data-cover-tag='tekoaly'],

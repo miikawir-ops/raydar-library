@@ -265,6 +265,7 @@ Lue valmis tiivistelmä vielä kerran läpi ja kysy jokaisen kohdan kohdalla:
 | `filosofia` | Filosofia | Philosophy | smaragdi |
 | `terveys` | Terveys | Health | smaragdi |
 | `tuottavuus` | Tuottavuus | Productivity | messinki |
+| `uskonto` | Uskonto | Religion | smaragdi |
 
 ## Kansikuvat
 
